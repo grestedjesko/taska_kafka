@@ -1,0 +1,18 @@
+.git
+.gitignore
+.env
+.env.local
+.env*.local
+
+node_modules
+.next
+npm-debug.log*
+
+# Dev/test files
+README.md
+*.md
+pikme_webapp/
+
+# Uploaded user files (mounted as volume)
+public/uploads/*
+!public/uploads/.gitkeep
