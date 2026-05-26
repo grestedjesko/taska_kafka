@@ -1,0 +1,95 @@
+# CI/CD: Kaniko build → local registry → Helm tag → Argo CD sync
+# GitLab Runner (K8s executor) in namespace platform.
+
+stages:
+  - build
+  - deploy
+
+variables:
+  REGISTRY: taska-registry.platform.svc.cluster.local:5000
+  IMAGE_PREFIX: taska-registry.platform.svc.cluster.local:5000/taska
+  KANIKO_FLAGS: "--insecure --skip-tls-verify"
+
+.kaniko_build:
+  stage: build
+  image:
+    name: gcr.io/kaniko-project/executor:debug
+    entrypoint: [""]
+  tags:
+    - taska-k8s
+  script:
+    - /kaniko/executor
+      --context "${CI_PROJECT_DIR}/services/${SERVICE_NAME}"
+      --dockerfile Dockerfile
+      --destination "${IMAGE_PREFIX}/${SERVICE_NAME}:${CI_COMMIT_SHORT_SHA}"
+      --destination "${IMAGE_PREFIX}/${SERVICE_NAME}:latest"
+      ${KANIKO_FLAGS}
+
+.deploy_chart:
+  stage: deploy
+  image: alpine:3.20
+  tags:
+    - taska-k8s
+  before_script:
+    - apk add --no-cache git curl
+  script:
+    - sed -i "s/^  tag:.*/  tag: ${CI_COMMIT_SHORT_SHA}/" "charts/${SERVICE_NAME}/values.yaml"
+    - cat "charts/${SERVICE_NAME}/values.yaml" | grep -A2 '^image:'
+    - |
+      if [ -n "${CI_JOB_TOKEN:-}" ]; then
+        git config user.email "ci@taska.local"
+        git config user.name "GitLab CI"
+        git remote set-url origin "https://gitlab-ci-token:${CI_JOB_TOKEN}@${CI_SERVER_HOST}/${CI_PROJECT_PATH}.git"
+        git add "charts/${SERVICE_NAME}/values.yaml"
+        git diff --staged --quiet || git commit -m "ci: bump ${SERVICE_NAME} to ${CI_COMMIT_SHORT_SHA} [skip ci]"
+        git push origin HEAD:${CI_COMMIT_REF_NAME}
+      fi
+    - |
+      curl -sf -k -X POST \
+        -H "Authorization: Bearer ${ARGOCD_TOKEN:-}" \
+        "${ARGOCD_SERVER:-https://argocd-server.platform.svc}/api/v1/applications/${SERVICE_NAME}/sync" \
+        || echo "Argo CD sync via API skipped (set ARGOCD_SERVER + ARGOCD_TOKEN or sync manually)"
+
+build:auth-service:
+  extends: .kaniko_build
+  variables:
+    SERVICE_NAME: auth-service
+
+build:listing-service:
+  extends: .kaniko_build
+  variables:
+    SERVICE_NAME: listing-service
+
+build:feed-service:
+  extends: .kaniko_build
+  variables:
+    SERVICE_NAME: feed-service
+
+build:listing-archive:
+  extends: .kaniko_build
+  variables:
+    SERVICE_NAME: listing-archive
+
+deploy:auth-service:
+  extends: .deploy_chart
+  needs: [build:auth-service]
+  variables:
+    SERVICE_NAME: auth-service
+
+deploy:listing-service:
+  extends: .deploy_chart
+  needs: [build:listing-service]
+  variables:
+    SERVICE_NAME: listing-service
+
+deploy:feed-service:
+  extends: .deploy_chart
+  needs: [build:feed-service]
+  variables:
+    SERVICE_NAME: feed-service
+
+deploy:listing-archive:
+  extends: .deploy_chart
+  needs: [build:listing-archive]
+  variables:
+    SERVICE_NAME: listing-archive

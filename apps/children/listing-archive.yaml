@@ -1,0 +1,24 @@
+# Child Application: listing-archive Helm chart (MongoDB + Kafka).
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: listing-archive
+  namespace: platform
+  labels:
+    app.kubernetes.io/part-of: taska-kafka
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/grestedjesko/taska_kafka.git
+    targetRevision: infra
+    path: charts/listing-archive
+    helm:
+      valueFiles:
+        - values.yaml
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: apps
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true

@@ -27,8 +27,10 @@
 2. Установить Cluster Autoscaler. Готово: установлен `cert-manager`, Cluster API core provider, `cluster-autoscaler` в namespace `kube-system`, а также `metrics-server` для будущего HPA.
 3. Terraform базовых namespaces/SA/Secrets. Готово: `infra/terraform`, отчёт `docs/assignment-2-report.md`.
 4. ArgoCD App of Apps. Готово: `infra/argocd`, `apps/children/`.
-5. Подготовить Helm chart для первого backend-сервиса.
+5. CI/CD и Helm charts. Готово: `infra/registry`, `infra/cicd`, `charts/*`, `.gitlab-ci.yml`, отчёт `docs/assignment-5-report.md`.
 6. Strimzi Kafka через Ansible. Готово: `infra/ansible/roles/strimzi_kafka`.
+7. Задание 3 (трафик). Готово: `infra/istio`, `infra/ingress`, `infra/ratelimit`, отчёт `docs/assignment-3-report.md`.
+8. Observability. Готово: `infra/observability` (Prometheus + Grafana + Loki + Promtail), отчёт `docs/observability-report.md`.
 
 ## Autoscaling
 

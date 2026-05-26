@@ -72,6 +72,17 @@ kubectl -n platform get configmap taska-platform-info
 
 ## 2.3 Ansible + Strimzi Kafka
 
+**Кратко (формат для отчёта):**
+
+```
+Запустил playbook infra/ansible/playbooks/deploy-kafka.yml (роль strimzi_kafka)
+через Helm поставил Strimzi operator в namespace kafka
+CR Kafka taska-kafka — KRaft (без ZooKeeper, стабильнее на Minikube)
+CR KafkaTopic — 17 топиков (listing.created, user.updated и т.д.)
+для K8s 1.34 задал STRIMZI_KUBERNETES_VERSION=major=1,minor=34
+брокер: taska-kafka-kafka-bootstrap.kafka.svc.cluster.local:9092
+```
+
 **Ansible** — автоматизирует шаги установки (как скрипт, но по шагам с playbook).
 
 **Strimzi** — оператор в Kubernetes: по манифесту `Kafka` сам поднимает ZooKeeper, брокер Kafka и топики (аналог StatefulSet, но управляемый оператором).
@@ -85,16 +96,26 @@ kubectl -n platform get configmap taska-platform-info
 - CR `KafkaTopic` — 17 топиков (`listing.created`, `user.updated`, …)
 - Обход для K8s 1.34: переменная `STRIMZI_KUBERNETES_VERSION`
 
-**Скриншот 7:** `ansible-playbook` — в конце `PLAY RECAP` без failed (или только исправленные шаги).  
-**Скриншот 8:** `kubectl -n kafka get kafka` — `READY True`.  
-**Скриншот 9:** `kubectl -n kafka get pods` — operator, zookeeper, kafka, entity-operator Running.  
-**Скриншот 10:** `kubectl -n kafka get kafkatopic` — все топики Ready.
+**Что скринить (достаточно 3–4, playbook уже гоняли):**
+
+| № | Команда | Что видно на скрине |
+|---|---------|---------------------|
+| 7 | см. ниже `ansible-playbook ...` | Внизу `PLAY RECAP`: `failed=0` (если перезапускаешь) |
+| 8 | `kubectl -n kafka get kafka` | `taska-kafka` **READY True** |
+| 9 | `kubectl -n kafka get pods` | operator, zookeeper, kafka, entity-operator **Running** |
+| 10 | `kubectl -n kafka get kafkatopic` | все топики **READY True** |
+
+Скрин 7 **не обязателен**, если playbook уже проходил — хватит 8–10.
 
 ```bash
+# правильная команда (не "PLAY RECAP" — это только строка в конце вывода):
 cd /Users/admin/Downloads/taska-kafka/infra/ansible
 ansible-playbook playbooks/deploy-kafka.yml
 
-kubectl -n kafka get kafka,pods,kafkatopic
+# для скринов после установки:
+kubectl -n kafka get kafka
+kubectl -n kafka get pods
+kubectl -n kafka get kafkatopic
 kubectl -n kafka get svc taska-kafka-kafka-bootstrap
 ```
 

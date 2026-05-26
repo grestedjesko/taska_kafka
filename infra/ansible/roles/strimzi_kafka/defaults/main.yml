@@ -10,8 +10,8 @@ strimzi_watch_namespaces:
 kafka_cluster_name: taska-kafka
 kafka_version: "3.8.0"
 kafka_replicas: 1
-zookeeper_replicas: 1
 storage_type: ephemeral
+# KRaft (no ZooKeeper) — стабильнее на Minikube с 1 нодой
 
 kafka_topics:
   - listing.created

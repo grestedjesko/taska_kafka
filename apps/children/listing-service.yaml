@@ -1,0 +1,24 @@
+# Child Application: listing-service Helm chart (Postgres + Kafka).
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: listing-service
+  namespace: platform
+  labels:
+    app.kubernetes.io/part-of: taska-kafka
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/grestedjesko/taska_kafka.git
+    targetRevision: infra
+    path: charts/listing-service
+    helm:
+      valueFiles:
+        - values.yaml
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: apps
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true

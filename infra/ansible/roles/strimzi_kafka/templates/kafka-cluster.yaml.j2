@@ -1,3 +1,4 @@
+# KRaft mode (no ZooKeeper) — stable on single-node Minikube
 apiVersion: kafka.strimzi.io/v1beta2
 kind: Kafka
 metadata:
@@ -6,10 +7,13 @@ metadata:
   labels:
     app.kubernetes.io/part-of: taska-kafka
     managed-by: ansible
+  annotations:
+    strimzi.io/kraft: enabled
+    strimzi.io/node-pools: enabled
 spec:
   kafka:
     version: {{ kafka_version }}
-    replicas: {{ kafka_replicas }}
+    metadataVersion: 3.8-IV0
     listeners:
       - name: plain
         port: 9092
@@ -22,10 +26,6 @@ spec:
       default.replication.factor: 1
       min.insync.replicas: 1
       auto.create.topics.enable: "false"
-    storage:
-      type: {{ storage_type }}
-  zookeeper:
-    replicas: {{ zookeeper_replicas }}
     storage:
       type: {{ storage_type }}
   entityOperator:

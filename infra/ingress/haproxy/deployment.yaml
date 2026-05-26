@@ -1,0 +1,79 @@
+# HAProxy inside cluster — demo L7 LB in front of Istio Ingress (assignment 3.2)
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: haproxy-config
+  namespace: platform
+  labels:
+    app.kubernetes.io/part-of: taska-kafka
+data:
+  haproxy.cfg: |
+    global
+        maxconn 2048
+    defaults
+        mode http
+        timeout connect 5s
+        timeout client 30s
+        timeout server 30s
+    frontend fe
+        bind *:8080
+        default_backend be
+    backend be
+        balance roundrobin
+        server istio istio-ingressgateway.istio-system.svc.cluster.local:80 check
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: haproxy-gateway
+  namespace: platform
+  labels:
+    app: haproxy-gateway
+    app.kubernetes.io/part-of: taska-kafka
+spec:
+  type: NodePort
+  selector:
+    app: haproxy-gateway
+  ports:
+    - name: http
+      port: 80
+      targetPort: 8080
+      nodePort: 30080
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: haproxy-gateway
+  namespace: platform
+  labels:
+    app: haproxy-gateway
+    app.kubernetes.io/part-of: taska-kafka
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: haproxy-gateway
+  template:
+    metadata:
+      labels:
+        app: haproxy-gateway
+    spec:
+      containers:
+        - name: haproxy
+          image: haproxy:2.9-alpine
+          ports:
+            - containerPort: 8080
+          volumeMounts:
+            - name: config
+              mountPath: /usr/local/etc/haproxy/haproxy.cfg
+              subPath: haproxy.cfg
+          resources:
+            requests:
+              cpu: 10m
+              memory: 32Mi
+            limits:
+              memory: 64Mi
+      volumes:
+        - name: config
+          configMap:
+            name: haproxy-config

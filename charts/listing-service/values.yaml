@@ -1,0 +1,26 @@
+replicaCount: 2
+
+image:
+  repository: taska-registry.platform.svc.cluster.local:5000/taska/listing-service
+  tag: latest
+  pullPolicy: IfNotPresent
+
+service:
+  port: 8000
+
+serviceAccount:
+  name: taska-workload
+
+resources:
+  requests:
+    cpu: 50m
+    memory: 128Mi
+  limits:
+    memory: 256Mi
+
+env: {}
+
+secrets:
+  kafka: kafka-client-config
+  app: listing-service-env
+  jwt: jwt-secret

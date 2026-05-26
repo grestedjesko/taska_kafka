@@ -1,0 +1,28 @@
+replicaCount: 1
+
+image:
+  repository: taska-registry.platform.svc.cluster.local:5000/taska/auth-service
+  tag: latest
+  pullPolicy: IfNotPresent
+
+service:
+  port: 8000
+
+serviceAccount:
+  name: taska-workload
+
+resources:
+  requests:
+    cpu: 50m
+    memory: 128Mi
+  limits:
+    memory: 256Mi
+
+env:
+  JWT_EXPIRE_MINUTES: "1440"
+  OTP_BRIDGE_SECRET: otp_bridge_secret_change_me_in_production
+
+secrets:
+  kafka: kafka-client-config
+  app: auth-service-env
+  jwt: jwt-secret

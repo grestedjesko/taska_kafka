@@ -15,6 +15,10 @@ kubectl get namespace "${ARGOCD_NAMESPACE}" >/dev/null 2>&1 || {
 kubectl apply -n "${ARGOCD_NAMESPACE}" -f \
   "https://raw.githubusercontent.com/argoproj/argo-cd/v${ARGOCD_VERSION}/manifests/install.yaml"
 
+ROOT="$(cd "$(dirname "$0")" && pwd)"
+chmod +x "${ROOT}/fix-rbac-namespace.sh"
+ARGOCD_NAMESPACE="${ARGOCD_NAMESPACE}" "${ROOT}/fix-rbac-namespace.sh"
+
 kubectl -n "${ARGOCD_NAMESPACE}" wait --for=condition=available deployment/argocd-server --timeout=300s
 kubectl -n "${ARGOCD_NAMESPACE}" wait --for=condition=available deployment/argocd-repo-server --timeout=300s
 kubectl -n "${ARGOCD_NAMESPACE}" wait --for=condition=available deployment/argocd-applicationset-controller --timeout=300s || true

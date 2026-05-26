@@ -1,0 +1,57 @@
+# Local OCI registry for CI-built microservice images.
+apiVersion: v1
+kind: Service
+metadata:
+  name: taska-registry
+  namespace: platform
+  labels:
+    app: taska-registry
+    app.kubernetes.io/part-of: taska-kafka
+spec:
+  type: NodePort
+  selector:
+    app: taska-registry
+  ports:
+    - name: registry
+      port: 5000
+      targetPort: 5000
+      nodePort: 30500
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: taska-registry
+  namespace: platform
+  labels:
+    app: taska-registry
+    app.kubernetes.io/part-of: taska-kafka
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: taska-registry
+  template:
+    metadata:
+      labels:
+        app: taska-registry
+    spec:
+      containers:
+        - name: registry
+          image: registry:2.8
+          ports:
+            - containerPort: 5000
+          env:
+            - name: REGISTRY_STORAGE_DELETE_ENABLED
+              value: "true"
+          volumeMounts:
+            - name: data
+              mountPath: /var/lib/registry
+          resources:
+            requests:
+              cpu: 50m
+              memory: 128Mi
+            limits:
+              memory: 256Mi
+      volumes:
+        - name: data
+          emptyDir: {}

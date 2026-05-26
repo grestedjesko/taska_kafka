@@ -1,0 +1,25 @@
+# Child Application: Postgres, Redis, MongoDB in namespace data.
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: data-layer
+  namespace: platform
+  labels:
+    app.kubernetes.io/part-of: taska-kafka
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/grestedjesko/taska_kafka.git
+    targetRevision: infra
+    path: infra/data
+    directory:
+      recurse: false
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: data
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - CreateNamespace=false

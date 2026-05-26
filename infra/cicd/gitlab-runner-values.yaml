@@ -1,0 +1,35 @@
+# GitLab Runner — Kubernetes executor in namespace platform.
+# Register with: export GITLAB_RUNNER_TOKEN=<token from GitLab UI>
+#   ./infra/cicd/install.sh
+
+gitlabUrl: https://gitlab.com/
+runnerRegistrationToken: "${GITLAB_RUNNER_TOKEN}"
+
+rbac:
+  create: false
+  serviceAccountName: gitlab-runner
+
+runners:
+  config: |
+    [[runners]]
+      name = "taska-k8s-runner"
+      url = "https://gitlab.com/"
+      token = "${GITLAB_RUNNER_TOKEN}"
+      executor = "kubernetes"
+      [runners.kubernetes]
+        namespace = "platform"
+        service_account = "gitlab-runner"
+        image = "alpine:latest"
+        privileged = false
+        poll_timeout = 600
+        [[runners.kubernetes.volumes.empty_dir]]
+          name = "docker-certs"
+          mount_path = "/certs/client"
+          medium = "Memory"
+
+resources:
+  requests:
+    cpu: 100m
+    memory: 128Mi
+  limits:
+    memory: 256Mi

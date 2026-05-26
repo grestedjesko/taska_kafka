@@ -23,9 +23,11 @@ ansible-galaxy collection install -r requirements.yml
 ## Запуск
 
 ```bash
-cd infra/ansible
+cd /Users/admin/Downloads/taska-kafka/infra/ansible
 ansible-playbook playbooks/deploy-kafka.yml
 ```
+
+Скрипты Argo/Istio — только из **корня** репозитория: `cd /Users/admin/Downloads/taska-kafka`.
 
 Если оператор в `CrashLoopBackOff` и в логах `emulationMajor`:
 

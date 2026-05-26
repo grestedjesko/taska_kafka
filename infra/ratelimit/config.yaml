@@ -1,0 +1,26 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: ratelimit-config
+  namespace: platform
+  labels:
+    app.kubernetes.io/part-of: taska-kafka
+data:
+  config.yaml: |
+    domain: taska
+    descriptors:
+      - key: generic_key
+        value: auth
+        rate_limit:
+          unit: minute
+          requests_per_unit: 5
+      - key: generic_key
+        value: api
+        rate_limit:
+          unit: minute
+          requests_per_unit: 60
+      - key: generic_key
+        value: feed
+        rate_limit:
+          unit: minute
+          requests_per_unit: 120

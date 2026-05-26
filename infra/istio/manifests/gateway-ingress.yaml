@@ -1,0 +1,75 @@
+# 3.2 API Gateway entry via Istio Ingress Gateway (Envoy)
+apiVersion: networking.istio.io/v1beta1
+kind: Gateway
+metadata:
+  name: taska-gateway
+  namespace: platform
+  labels:
+    app.kubernetes.io/part-of: taska-kafka
+spec:
+  selector:
+    istio: ingressgateway
+  servers:
+    - port:
+        number: 80
+        name: http
+        protocol: HTTP
+      hosts:
+        - "*"
+---
+apiVersion: networking.istio.io/v1beta1
+kind: VirtualService
+metadata:
+  name: taska-ingress
+  namespace: platform
+  labels:
+    app.kubernetes.io/part-of: taska-kafka
+spec:
+  hosts:
+    - "*"
+  gateways:
+    - platform/taska-gateway
+  http:
+    - match:
+        - uri:
+            prefix: /auth
+      route:
+        - destination:
+            host: auth-service.apps.svc.cluster.local
+            port:
+              number: 8000
+      headers:
+        request:
+          set:
+            x-ratelimit-category: auth
+    - match:
+        - uri:
+            prefix: /listings
+      route:
+        - destination:
+            host: listing-service.apps.svc.cluster.local
+            port:
+              number: 8000
+      headers:
+        request:
+          set:
+            x-ratelimit-category: api
+    - match:
+        - uri:
+            prefix: /feed
+      route:
+        - destination:
+            host: listing-service.apps.svc.cluster.local
+            port:
+              number: 8000
+      headers:
+        request:
+          set:
+            x-ratelimit-category: feed
+    - match:
+        - uri:
+            exact: /health
+      directResponse:
+        status: 200
+        body:
+          string: '{"status":"ok","service":"taska-gateway"}'

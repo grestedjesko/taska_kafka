@@ -1,0 +1,88 @@
+# 3.3 Global rate limit on Istio Ingress Gateway (Envoy + Valkey backend)
+# Split patches: avoid empty vhost/route matches — they block LDS on the gateway.
+apiVersion: networking.istio.io/v1alpha3
+kind: EnvoyFilter
+metadata:
+  name: ingress-ratelimit
+  namespace: istio-system
+  labels:
+    app.kubernetes.io/part-of: taska-kafka
+spec:
+  workloadSelector:
+    labels:
+      istio: ingressgateway
+  configPatches:
+    - applyTo: HTTP_FILTER
+      match:
+        context: GATEWAY
+        listener:
+          filterChain:
+            filter:
+              name: envoy.filters.network.http_connection_manager
+              subFilter:
+                name: envoy.filters.http.router
+      patch:
+        operation: INSERT_BEFORE
+        value:
+          name: envoy.filters.http.ratelimit
+          typed_config:
+            "@type": type.googleapis.com/envoy.extensions.filters.http.ratelimit.v3.RateLimit
+            domain: taska
+            failure_mode_deny: false
+            timeout: 0.5s
+            rate_limit_service:
+              grpc_service:
+                envoy_grpc:
+                  cluster_name: outbound|8081||ratelimit.platform.svc.cluster.local
+              transport_api_version: V3
+    - applyTo: CLUSTER
+      match:
+        cluster:
+          service: ratelimit.platform.svc.cluster.local
+      patch:
+        operation: ADD
+        value:
+          name: outbound|8081||ratelimit.platform.svc.cluster.local
+          type: STRICT_DNS
+          connect_timeout: 1s
+          lb_policy: ROUND_ROBIN
+          http2_protocol_options: {}
+          load_assignment:
+            cluster_name: outbound|8081||ratelimit.platform.svc.cluster.local
+            endpoints:
+              - lb_endpoints:
+                  - endpoint:
+                      address:
+                        socket_address:
+                          address: ratelimit.platform.svc.cluster.local
+                          port_value: 8081
+---
+# Rate limit actions per route (after Gateway listeners exist)
+apiVersion: networking.istio.io/v1alpha3
+kind: EnvoyFilter
+metadata:
+  name: ingress-ratelimit-routes
+  namespace: istio-system
+  labels:
+    app.kubernetes.io/part-of: taska-kafka
+spec:
+  workloadSelector:
+    labels:
+      istio: ingressgateway
+  configPatches:
+    - applyTo: VIRTUAL_HOST
+      match:
+        context: GATEWAY
+        routeConfiguration:
+          vhost:
+            name: "*:80"
+            route:
+              action: ANY
+      patch:
+        operation: MERGE
+        value:
+          rate_limits:
+            - actions:
+                - request_headers:
+                    header_name: x-ratelimit-category
+                    descriptor_key: generic_key

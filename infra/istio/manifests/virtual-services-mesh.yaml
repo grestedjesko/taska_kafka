@@ -1,0 +1,42 @@
+# 3.1 Retries and timeouts between gateway and microservices
+apiVersion: networking.istio.io/v1beta1
+kind: VirtualService
+metadata:
+  name: auth-service-mesh
+  namespace: apps
+  labels:
+    app.kubernetes.io/part-of: taska-kafka
+spec:
+  hosts:
+    - auth-service.apps.svc.cluster.local
+  http:
+    - timeout: 10s
+      retries:
+        attempts: 3
+        perTryTimeout: 2s
+        retryOn: gateway-error,reset,connect-failure,refused-stream,5xx
+      route:
+        - destination:
+            host: auth-service.apps.svc.cluster.local
+            subset: v1
+---
+apiVersion: networking.istio.io/v1beta1
+kind: VirtualService
+metadata:
+  name: listing-service-mesh
+  namespace: apps
+  labels:
+    app.kubernetes.io/part-of: taska-kafka
+spec:
+  hosts:
+    - listing-service.apps.svc.cluster.local
+  http:
+    - timeout: 15s
+      retries:
+        attempts: 2
+        perTryTimeout: 3s
+        retryOn: 5xx,reset,connect-failure
+      route:
+        - destination:
+            host: listing-service.apps.svc.cluster.local
+            subset: v1

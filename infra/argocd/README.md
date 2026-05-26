@@ -34,11 +34,13 @@ chmod +x infra/argocd/bootstrap/sync-local-apps.sh
 kubectl apply -f apps/manifests/platform/
 ```
 
-4. С публичным репозиторием — заменить `repoURL` в `bootstrap/root-application.yaml` и:
+4. С репозиторием GitHub (ветка `infra`):
 
 ```bash
 kubectl apply -f infra/argocd/bootstrap/root-application.yaml
 ```
+
+Репозиторий: `https://github.com/grestedjesko/taska_kafka.git`
 
 ## Проверка в терминале
 
