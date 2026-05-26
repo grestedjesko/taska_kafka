@@ -9,8 +9,8 @@ metadata:
 spec:
   project: default
   source:
-    repoURL: https://github.com/placeholder/taska-kafka.git
-    targetRevision: HEAD
+    repoURL: https://github.com/grestedjesko/taska_kafka.git
+    targetRevision: infra
     path: apps/manifests/platform
     directory:
       recurse: true

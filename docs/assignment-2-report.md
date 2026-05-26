@@ -47,20 +47,24 @@ kubectl -n apps get sa,role,rolebinding
 
 **App of Apps** — одна «главная» Application смотрит в папку `apps/children/` и создаёт из неё дочерние Application. Так проще управлять многими сервисами.
 
+**Репозиторий:** https://github.com/grestedjesko/taska_kafka.git (ветка `infra`)
+
 **Что сделано:**
 
 - Установка Argo CD в namespace `platform` — `infra/argocd/install.sh`
-- Дочерние apps: `platform-config` (демо ConfigMap), `kafka-platform` (манифесты Kafka)
-- Локально без GitHub: `infra/argocd/bootstrap/sync-local-apps.sh`
+- Root Application (App of Apps) — `infra/argocd/bootstrap/root-application.yaml` → тянет `apps/children/` из GitHub
+- Дочерние apps: `platform-config` (ConfigMap), `kafka-platform` (манифесты Kafka)
 
 **Скриншот 4:** `kubectl -n platform get pods` — pod'ы `argocd-*` в статусе Running.  
-**Скриншот 5:** `kubectl -n platform get applications.argoproj.io` — список Application.  
-**Скриншот 6 (по желанию):** UI Argo CD в браузере (`minikube service argocd-server -n platform --url`, логин `admin`).
+**Скриншот 5:** `kubectl -n platform get applications.argoproj.io` — `taska-root`, `platform-config`, статус Synced/Healthy.  
+**Скриншот 6 (по желанию):** UI Argo CD — репозиторий подключён, приложения зелёные.
 
 ```bash
 cd /Users/admin/Downloads/taska-kafka
+kubectl apply -f infra/argocd/bootstrap/root-application.yaml
 kubectl -n platform get pods | grep argocd
 kubectl -n platform get applications.argoproj.io
+kubectl -n platform describe application taska-root | tail -20
 kubectl -n platform get configmap taska-platform-info
 ```
 
