@@ -1,0 +1,25 @@
+# Local demo: App of Apps without remote Git — uses ConfigMap volume.
+# Apply after: ./infra/argocd/bootstrap/sync-local-apps.sh
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: taska-root-local
+  namespace: platform
+  labels:
+    app.kubernetes.io/part-of: taska-kafka
+    app.kubernetes.io/component: app-of-apps
+spec:
+  project: default
+  source:
+    repoURL: https://kubernetes.default.svc
+    targetRevision: HEAD
+    path: apps/children
+    directory:
+      recurse: true
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: platform
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true

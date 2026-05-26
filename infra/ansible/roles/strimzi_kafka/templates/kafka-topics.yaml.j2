@@ -1,0 +1,15 @@
+{% for topic in kafka_topics %}
+---
+apiVersion: kafka.strimzi.io/v1beta2
+kind: KafkaTopic
+metadata:
+  name: {{ topic | replace('.', '-') | replace('_', '-') }}
+  namespace: {{ kafka_namespace }}
+  labels:
+    strimzi.io/cluster: {{ kafka_cluster_name }}
+    app.kubernetes.io/part-of: taska-kafka
+spec:
+  topicName: {{ topic }}
+  partitions: 1
+  replicas: 1
+{% endfor %}

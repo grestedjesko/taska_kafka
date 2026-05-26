@@ -1,0 +1,23 @@
+# Child Application: platform-level ConfigMaps (demo GitOps object).
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: platform-config
+  namespace: platform
+  labels:
+    app.kubernetes.io/part-of: taska-kafka
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/placeholder/taska-kafka.git
+    targetRevision: HEAD
+    path: apps/manifests/platform
+    directory:
+      recurse: true
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: platform
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true

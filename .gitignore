@@ -3,5 +3,6 @@ node_modules
 .env.local
 .*/
 !.git/
+!.env.example
 /frontend/public/uploads/*
 !/frontend/public/uploads/.gitkeep

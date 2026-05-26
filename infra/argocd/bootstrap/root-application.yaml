@@ -1,0 +1,29 @@
+# Root Application — App of Apps entry point.
+# Syncs all Application manifests from apps/children/.
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: taska-root
+  namespace: platform
+  labels:
+    app.kubernetes.io/part-of: taska-kafka
+    app.kubernetes.io/component: app-of-apps
+  finalizers:
+    - resources-finalizer.argocd.argoproj.io
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/placeholder/taska-kafka.git
+    targetRevision: HEAD
+    path: apps/children
+    directory:
+      recurse: true
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: platform
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - CreateNamespace=false

@@ -91,24 +91,27 @@ async def seed_test_promotions(db: AsyncSession) -> None:
         promo.expires_at = now + item["active_for"]
 
     result = await db.execute(
-        select(Promotion).where(Promotion.listing_id == EXPIRED_PROMOTION["listing_id"])
+        select(Promotion)
+        .where(Promotion.listing_id == EXPIRED_PROMOTION["listing_id"])
+        .order_by(Promotion.activated_at.desc(), Promotion.id.desc())
     )
-    expired = result.scalar_one_or_none()
+    expired = result.scalars().first()
     if not expired:
         expired = Promotion(
             listing_id=EXPIRED_PROMOTION["listing_id"],
             user_id=TEST_USER_ID,
-            category=EXPIRED_PROMOTION["category"],
-            plan=EXPIRED_PROMOTION["plan"],
-            price_paid=EXPIRED_PROMOTION["price_paid"],
-            daily_budget_rub=EXPIRED_PROMOTION["daily_budget_rub"],
-            duration_hours=EXPIRED_PROMOTION["duration_hours"],
-            score=score_for_daily_budget(EXPIRED_PROMOTION["daily_budget_rub"]),
-            impressions_today=0,
-            is_active=False,
-            activated_at=now - timedelta(days=8),
-            expires_at=now - timedelta(days=1),
         )
         db.add(expired)
+
+    expired.category = EXPIRED_PROMOTION["category"]
+    expired.plan = EXPIRED_PROMOTION["plan"]
+    expired.price_paid = EXPIRED_PROMOTION["price_paid"]
+    expired.daily_budget_rub = EXPIRED_PROMOTION["daily_budget_rub"]
+    expired.duration_hours = EXPIRED_PROMOTION["duration_hours"]
+    expired.score = score_for_daily_budget(EXPIRED_PROMOTION["daily_budget_rub"])
+    expired.impressions_today = 0
+    expired.is_active = False
+    expired.activated_at = now - timedelta(days=8)
+    expired.expires_at = now - timedelta(days=1)
 
     await db.commit()

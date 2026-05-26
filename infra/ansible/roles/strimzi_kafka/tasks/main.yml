@@ -1,0 +1,99 @@
+---
+- name: Select Kubernetes context
+  ansible.builtin.command:
+    cmd: kubectl config use-context {{ kube_context }}
+  changed_when: false
+
+- name: Ensure Kafka namespace exists
+  ansible.builtin.shell: |
+    kubectl --context {{ kube_context }} get namespace {{ kafka_namespace }} >/dev/null 2>&1 || \
+    kubectl --context {{ kube_context }} create namespace {{ kafka_namespace }}
+  args:
+    executable: /bin/bash
+  register: ns_create
+  changed_when: "'created' in ns_create.stdout"
+
+- name: Label Kafka namespace
+  ansible.builtin.command:
+    cmd: >
+      kubectl --context {{ kube_context }} label namespace {{ kafka_namespace }}
+      app.kubernetes.io/part-of=taska-kafka managed-by=ansible --overwrite
+  changed_when: false
+
+- name: Add Strimzi Helm repository
+  ansible.builtin.command:
+    cmd: helm repo add strimzi https://strimzi.io/charts/
+  register: helm_repo
+  changed_when: "'has been added' in helm_repo.stdout"
+  failed_when: helm_repo.rc != 0 and 'already exists' not in (helm_repo.stderr | default(''))
+
+- name: Update Helm repositories
+  ansible.builtin.command:
+    cmd: helm repo update
+  changed_when: false
+
+- name: Render Strimzi Helm values
+  ansible.builtin.template:
+    src: strimzi-operator-values.yaml.j2
+    dest: "{{ role_path }}/files/strimzi-operator-values.yaml"
+    mode: "0644"
+
+- name: Install or upgrade Strimzi Kafka Operator
+  ansible.builtin.command:
+    cmd: >
+      helm upgrade --install {{ strimzi_release_name }} strimzi/strimzi-kafka-operator
+      --namespace {{ kafka_namespace }}
+      --kube-context {{ kube_context }}
+      --version {{ strimzi_chart_version }}
+      -f {{ role_path }}/files/strimzi-operator-values.yaml
+      --wait --timeout 5m
+  register: strimzi_install
+
+- name: Wait for Strimzi operator deployment
+  ansible.builtin.command:
+    cmd: >
+      kubectl --context {{ kube_context }} -n {{ kafka_namespace }} wait
+      deployment/strimzi-cluster-operator --for=condition=Available --timeout=300s
+  changed_when: false
+
+- name: Wait for Strimzi CRDs
+  ansible.builtin.command:
+    cmd: kubectl --context {{ kube_context }} wait --for=condition=Established crd/kafkas.kafka.strimzi.io --timeout=120s
+  changed_when: false
+
+- name: Render Kafka cluster manifest
+  ansible.builtin.template:
+    src: kafka-cluster.yaml.j2
+    dest: "{{ role_path }}/files/kafka-cluster.yaml"
+    mode: "0644"
+
+- name: Apply Kafka cluster
+  ansible.builtin.command:
+    cmd: kubectl --context {{ kube_context }} apply -n {{ kafka_namespace }} -f {{ role_path }}/files/kafka-cluster.yaml
+
+- name: Wait for Kafka cluster readiness
+  ansible.builtin.command:
+    cmd: >
+      kubectl --context {{ kube_context }} wait kafka/{{ kafka_cluster_name }}
+      -n {{ kafka_namespace }} --for=condition=Ready --timeout=600s
+  changed_when: false
+
+- name: Render KafkaTopic manifests
+  ansible.builtin.template:
+    src: kafka-topics.yaml.j2
+    dest: "{{ role_path }}/files/kafka-topics.yaml"
+    mode: "0644"
+
+- name: Apply Kafka topics
+  ansible.builtin.command:
+    cmd: kubectl --context {{ kube_context }} apply -n {{ kafka_namespace }} -f {{ role_path }}/files/kafka-topics.yaml
+
+- name: Show Kafka resources
+  ansible.builtin.command:
+    cmd: kubectl --context {{ kube_context }} -n {{ kafka_namespace }} get kafka,pod,svc -l strimzi.io/cluster={{ kafka_cluster_name }}
+  changed_when: false
+  register: kafka_status
+
+- name: Deployment summary
+  ansible.builtin.debug:
+    var: kafka_status.stdout_lines

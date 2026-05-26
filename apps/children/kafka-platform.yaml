@@ -1,0 +1,25 @@
+# Child Application: Strimzi Kafka manifests (deployed by Ansible role).
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: kafka-platform
+  namespace: platform
+  labels:
+    app.kubernetes.io/part-of: taska-kafka
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/placeholder/taska-kafka.git
+    targetRevision: HEAD
+    path: infra/ansible/roles/strimzi_kafka/files
+    directory:
+      recurse: false
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: kafka
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - CreateNamespace=false

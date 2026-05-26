@@ -1,0 +1,7 @@
+# Strimzi Helm values — workaround for Kubernetes 1.32+ (emulationMajor in /version API)
+# https://github.com/strimzi/strimzi-kafka-operator/issues/11386
+watchNamespaces:
+  - {{ kafka_namespace }}
+extraEnvs:
+  - name: STRIMZI_KUBERNETES_VERSION
+    value: "{{ strimzi_kubernetes_version }}"

@@ -1,0 +1,221 @@
+---
+apiVersion: kafka.strimzi.io/v1beta2
+kind: KafkaTopic
+metadata:
+  name: listing-created
+  namespace: kafka
+  labels:
+    strimzi.io/cluster: taska-kafka
+    app.kubernetes.io/part-of: taska-kafka
+spec:
+  topicName: listing.created
+  partitions: 1
+  replicas: 1
+---
+apiVersion: kafka.strimzi.io/v1beta2
+kind: KafkaTopic
+metadata:
+  name: listing-deleted
+  namespace: kafka
+  labels:
+    strimzi.io/cluster: taska-kafka
+    app.kubernetes.io/part-of: taska-kafka
+spec:
+  topicName: listing.deleted
+  partitions: 1
+  replicas: 1
+---
+apiVersion: kafka.strimzi.io/v1beta2
+kind: KafkaTopic
+metadata:
+  name: listing-archived
+  namespace: kafka
+  labels:
+    strimzi.io/cluster: taska-kafka
+    app.kubernetes.io/part-of: taska-kafka
+spec:
+  topicName: listing.archived
+  partitions: 1
+  replicas: 1
+---
+apiVersion: kafka.strimzi.io/v1beta2
+kind: KafkaTopic
+metadata:
+  name: listing-approved
+  namespace: kafka
+  labels:
+    strimzi.io/cluster: taska-kafka
+    app.kubernetes.io/part-of: taska-kafka
+spec:
+  topicName: listing.approved
+  partitions: 1
+  replicas: 1
+---
+apiVersion: kafka.strimzi.io/v1beta2
+kind: KafkaTopic
+metadata:
+  name: listing-rejected
+  namespace: kafka
+  labels:
+    strimzi.io/cluster: taska-kafka
+    app.kubernetes.io/part-of: taska-kafka
+spec:
+  topicName: listing.rejected
+  partitions: 1
+  replicas: 1
+---
+apiVersion: kafka.strimzi.io/v1beta2
+kind: KafkaTopic
+metadata:
+  name: listing-moderation-result
+  namespace: kafka
+  labels:
+    strimzi.io/cluster: taska-kafka
+    app.kubernetes.io/part-of: taska-kafka
+spec:
+  topicName: listing.moderation.result
+  partitions: 1
+  replicas: 1
+---
+apiVersion: kafka.strimzi.io/v1beta2
+kind: KafkaTopic
+metadata:
+  name: listing-responded
+  namespace: kafka
+  labels:
+    strimzi.io/cluster: taska-kafka
+    app.kubernetes.io/part-of: taska-kafka
+spec:
+  topicName: listing.responded
+  partitions: 1
+  replicas: 1
+---
+apiVersion: kafka.strimzi.io/v1beta2
+kind: KafkaTopic
+metadata:
+  name: listing-viewed
+  namespace: kafka
+  labels:
+    strimzi.io/cluster: taska-kafka
+    app.kubernetes.io/part-of: taska-kafka
+spec:
+  topicName: listing.viewed
+  partitions: 1
+  replicas: 1
+---
+apiVersion: kafka.strimzi.io/v1beta2
+kind: KafkaTopic
+metadata:
+  name: review-submitted
+  namespace: kafka
+  labels:
+    strimzi.io/cluster: taska-kafka
+    app.kubernetes.io/part-of: taska-kafka
+spec:
+  topicName: review.submitted
+  partitions: 1
+  replicas: 1
+---
+apiVersion: kafka.strimzi.io/v1beta2
+kind: KafkaTopic
+metadata:
+  name: review-moderation-result
+  namespace: kafka
+  labels:
+    strimzi.io/cluster: taska-kafka
+    app.kubernetes.io/part-of: taska-kafka
+spec:
+  topicName: review.moderation.result
+  partitions: 1
+  replicas: 1
+---
+apiVersion: kafka.strimzi.io/v1beta2
+kind: KafkaTopic
+metadata:
+  name: review-created
+  namespace: kafka
+  labels:
+    strimzi.io/cluster: taska-kafka
+    app.kubernetes.io/part-of: taska-kafka
+spec:
+  topicName: review.created
+  partitions: 1
+  replicas: 1
+---
+apiVersion: kafka.strimzi.io/v1beta2
+kind: KafkaTopic
+metadata:
+  name: promotion-activated
+  namespace: kafka
+  labels:
+    strimzi.io/cluster: taska-kafka
+    app.kubernetes.io/part-of: taska-kafka
+spec:
+  topicName: promotion.activated
+  partitions: 1
+  replicas: 1
+---
+apiVersion: kafka.strimzi.io/v1beta2
+kind: KafkaTopic
+metadata:
+  name: promotion-expired
+  namespace: kafka
+  labels:
+    strimzi.io/cluster: taska-kafka
+    app.kubernetes.io/part-of: taska-kafka
+spec:
+  topicName: promotion.expired
+  partitions: 1
+  replicas: 1
+---
+apiVersion: kafka.strimzi.io/v1beta2
+kind: KafkaTopic
+metadata:
+  name: promotion-deactivated
+  namespace: kafka
+  labels:
+    strimzi.io/cluster: taska-kafka
+    app.kubernetes.io/part-of: taska-kafka
+spec:
+  topicName: promotion.deactivated
+  partitions: 1
+  replicas: 1
+---
+apiVersion: kafka.strimzi.io/v1beta2
+kind: KafkaTopic
+metadata:
+  name: feed-rebuild-requested
+  namespace: kafka
+  labels:
+    strimzi.io/cluster: taska-kafka
+    app.kubernetes.io/part-of: taska-kafka
+spec:
+  topicName: feed.rebuild_requested
+  partitions: 1
+  replicas: 1
+---
+apiVersion: kafka.strimzi.io/v1beta2
+kind: KafkaTopic
+metadata:
+  name: user-created
+  namespace: kafka
+  labels:
+    strimzi.io/cluster: taska-kafka
+    app.kubernetes.io/part-of: taska-kafka
+spec:
+  topicName: user.created
+  partitions: 1
+  replicas: 1
+---
+apiVersion: kafka.strimzi.io/v1beta2
+kind: KafkaTopic
+metadata:
+  name: user-updated
+  namespace: kafka
+  labels:
+    strimzi.io/cluster: taska-kafka
+    app.kubernetes.io/part-of: taska-kafka
+spec:
+  topicName: user.updated
+  partitions: 1
+  replicas: 1

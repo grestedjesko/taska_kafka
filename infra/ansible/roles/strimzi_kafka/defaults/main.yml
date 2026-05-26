@@ -1,0 +1,33 @@
+---
+kube_context: taska
+kafka_namespace: kafka
+strimzi_release_name: strimzi-operator
+strimzi_chart_version: "0.45.0"
+# Required on Kubernetes 1.32+ (Minikube v1.34): bypass fabric8 /version parsing bug
+strimzi_kubernetes_version: "major=1,minor=34"
+strimzi_watch_namespaces:
+  - kafka
+kafka_cluster_name: taska-kafka
+kafka_version: "3.8.0"
+kafka_replicas: 1
+zookeeper_replicas: 1
+storage_type: ephemeral
+
+kafka_topics:
+  - listing.created
+  - listing.deleted
+  - listing.archived
+  - listing.approved
+  - listing.rejected
+  - listing.moderation.result
+  - listing.responded
+  - listing.viewed
+  - review.submitted
+  - review.moderation.result
+  - review.created
+  - promotion.activated
+  - promotion.expired
+  - promotion.deactivated
+  - feed.rebuild_requested
+  - user.created
+  - user.updated

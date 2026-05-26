@@ -1,0 +1,10 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: taska-platform-info
+  labels:
+    app.kubernetes.io/part-of: taska-kafka
+data:
+  project: taska-kafka
+  gitops: argocd-app-of-apps
+  description: Demo ConfigMap synced by Argo CD child Application platform-config

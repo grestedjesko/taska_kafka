@@ -1,0 +1,7 @@
+---
+# Deploy Strimzi operator and Kafka cluster (assignment 2.3)
+- name: Deploy Kafka with Strimzi on Kubernetes
+  hosts: localhost
+  gather_facts: false
+  roles:
+    - strimzi_kafka
